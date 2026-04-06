@@ -1,0 +1,738 @@
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 1
+LANDROID
+AI-Powered Land Intelligence Platform
+HACKATHON PROBLEM STATEMENT
+Software Requirements Specification
+Issued by
+Birdscale Technology and Services Pvt. Ltd.
+CIN: U74999TN2021PTC143177 | Atal Incubation Centre, Anna
+University, Chennai — 600025
+Issued to
+Vellore Institute of Technology (VIT), Chennai
+Campus
+April 2026 | Confidential
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 2
+1. Overview and Background
+Birdscale Technology and Services Pvt. Ltd. is a DGCA-certified UAV survey, mapping, and
+remote sensing intelligence company based in Tamil Nadu. Birdscale operates three AIpowered
+platforms — Landlord (land intelligence), BuildSafe (construction monitoring), and
+PlantSafe (agricultural analytics) — supported by drone data collection, multispectral imaging,
+and photogrammetry processing.
+This document is the official Problem Statement and Software Requirements Specification
+(SRS) issued by Birdscale to VIT Chennai for the Landroid Hackathon. Participating teams are
+invited to design and prototype Landroid — an AI-powered mobile application for land health
+monitoring, plant intelligence, and land valuation — using Birdscale-provided geospatial
+datasets.
+1.1 Problem Statement
+Land ownership in India is fragmented and difficult to monitor remotely. Land consultants and
+landowners currently have no unified digital interface to:
+• Visualize land boundaries and geospatial layers on a single map
+• Monitor land health using satellite data — vegetation trends, soil condition, rainfall,
+temperature
+• Count and assess individual tree canopies for plantation health
+• Estimate land value from health and location signals
+Birdscale's drone surveys generate rich geospatial datasets for land parcels. The challenge is to
+build Landroid — an intelligent mobile-first platform that turns this raw drone data into actionable
+intelligence for land consultants and landowners.
+1.2 What Teams Are Building
+BUILD
+An Android mobile application called Landroid that enables AI-powered land health
+monitoring, plant intelligence, and land valuation — built on Birdscale-provided geospatial
+datasets and free open APIs.
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 3
+2. Scope
+2.1 In Scope
+• GIS map viewer — orthomosaic, boundary overlay, NDVI, elevation layers
+• Land Health Dashboard — NDVI trend, rainfall, temperature, soil signals aggregated into
+a single composite score
+• Plant Health Zone Map — NDVI-based zone classification overlaid on the orthomosaic
+• Tree and Canopy Count — OpenCV-based individual canopy detection for tree crops
+• Land Valuation — estimated value range derived from health and location signals
+• Document Vault — simple secure storage for land documents uploaded by the Land
+Consultant
+• Two user roles: Land Consultant (Admin) and Landowner (User)
+2.2 Hackathon Deliverables
+# Deliverable Description Required
+1 Working Prototype Android APK or Flutter / React Native build
+running on a real device or emulator
+Yes
+2 AI Module Demo At least 2 AI modules implemented with Birdscaleprovided
+data. Confidence scores displayed on
+every output.
+Yes
+3 GitHub Repository Documented codebase in a private team GitHub
+repository
+Yes
+4 Presentation Deck 8–10 slides covering problem, solution,
+architecture, AI modules, and live demo
+Yes
+5 Data
+Confidentiality
+Agreement
+Signed form (last page of this document)
+submitted before data is released
+Yes — prerequisite
+for data access
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 4
+3. User Roles
+Landroid has exactly two roles. The Land Consultant creates and manages parcel records. The
+Landowner consumes the intelligence outputs for their assigned parcels.
+3.1 Role Overview
+Role Who They Are Primary Responsibility Access Level
+Land Consultant A licensed land
+consultant or Birdscale
+operator managing
+parcels on behalf of
+clients
+Create parcels, upload
+drone data, draw
+boundaries, trigger API
+signal fetch, assign parcels
+to Landowners
+Admin — full write
+access to all parcel
+data
+Landowner The registered owner
+of one or more land
+parcels assigned by a
+Land Consultant
+Monitor land health, view
+AI outputs, access
+documents for their
+assigned parcels only
+User — read-only
+access to own parcels
+3.2 Land Consultant
+The Land Consultant is the sole entry point into the system. No parcel exists until a Land
+Consultant creates it. The Land Consultant:
+• Receives drone outputs from Birdscale and uploads orthomosaic, DEM and boundary to
+a new parcel record
+• Draws or confirms the boundary polygon on the map
+• Creates the parcel — this automatically triggers all open API signal fetches in parallel
+• Assigns the parcel to the registered Landowner account by phone number or email
+• Reviews AI outputs and advises the Landowner based on dashboard data
+Once the Land Consultant creates and assigns a parcel, the Landowner sees the fully
+populated intelligence dashboard automatically.
+3.3 Landowner
+The Landowner has read-only access to their assigned parcels and can:
+• View the Land Health Dashboard, Plant Health Zone Map, Tree Count, and Land
+Valuation
+• View and download documents from their Document Vault
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 5
+• Receive push notifications for health alerts and geofence events
+• Generate and download GIS snapshot reports
+Landowners cannot edit boundaries, upload data, or access any other user's parcels.
+3.4 Feature Access Matrix
+Feature Land Consultant Landowner
+Create / edit parcel record Yes No
+Upload drone rasters (orthomosaic,
+DEM)
+Yes No
+Draw / confirm boundary polygon Yes No
+Assign parcel to Landowner Yes No
+Land Health Dashboard Yes — all parcels Yes — own parcels only
+Plant Health Zone Map Yes — all parcels Yes — own parcels only
+Tree and Canopy Count Yes — all parcels Yes — own parcels only
+Land Valuation estimate Yes — all parcels Yes — own parcels only
+Document Vault — upload Yes No
+Document Vault — view and
+download
+Yes — all parcels Yes — own parcels only
+Geofencing alerts Receives alerts for all
+parcels
+Receives alerts for own
+parcels only
+GIS snapshot report Yes Yes — own parcels only
+User management Yes — invite Landowners No
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 6
+4. Functional Requirements
+4.1 Authentication (FR-01 to FR-05)
+ID Requirement
+FR-01 App shall support mobile OTP-based login via Firebase Authentication for both roles
+FR-02 App shall support Google Sign-In as an alternative authentication method
+FR-03 New users shall complete onboarding: Name, Role selection (Land Consultant or
+Landowner), and location. Role selection is final after registration.
+FR-04 Session tokens shall be stored securely using Android Keystore. Tokens must never be
+written to shared storage or logs.
+FR-05 All API requests shall include a bearer token. Unauthenticated requests shall be rejected
+with HTTP 401.
+4.2 Parcel Creation — Land Consultant Only (FR-06 to FR-10)
+ID Requirement
+FR-06 Land Consultant shall upload orthomosaic (GeoTIFF), DEM (GeoTIFF), and NDVI raster
+(GeoTIFF) to a new parcel record
+FR-07 Land Consultant shall draw or confirm the boundary polygon on the map. Landowners
+cannot view or access the boundary drawing interface.
+FR-08 On parcel creation, system shall automatically derive centroid lat/lng and bounding box
+from the boundary GeoJSON
+FR-09 On parcel creation, system shall fire parallel API calls to OSM Overpass, OSM
+Nominatim, ISRIC SoilGrids, and Microsoft Planetary Computer using the derived
+centroid and bounding box
+FR-10 Land Consultant shall assign the parcel to a registered Landowner by phone number or
+email. One parcel may only be assigned to one Landowner.
+4.3 GIS Map Viewer (FR-11 to FR-17)
+ID Requirement
+FR-11 Map shall render using MapLibre GL on a satellite base layer
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 7
+ID Requirement
+FR-12 App shall support the following GIS layers, toggled individually: Orthomosaic, Boundary
+Overlay,Elevation (DEM), NDVI Vegetation Index, Plant Health Zones
+FR-13 Boundary overlay shall be rendered from the Land Consultant-confirmed GeoJSON
+FR-14 App shall support pinch-to-zoom and swipe pan with hardware acceleration
+FR-15 Measurement tools shall include: point coordinates, line distance, and polygon area
+calculation
+FR-16 Map shall display a parcel health badge — Healthy / Moderate / At Risk — derived from
+Land Health Dashboard score
+FR-17 App shall cache the last-viewed tile set for offline access (up to 500 MB). Cache shall be
+user-clearable from Settings.
+4.4 AI Modules (FR-18 to FR-38)
+CORE
+CHALLENGE
+Teams must implement at least 2 of the following 3 AI modules. Each module must
+use Birdscale-provided datasets or open API data and must display a confidence
+score alongside every output. Recommended starting point: Land Health Dashboard
++ Plant Health Zone Map.
+4.4.1 Land Health Dashboard — Primary Module (FR-18 to FR-24)
+Aggregates four satellite and environmental signals into a single composite land health score.
+This is the recommended first AI module for all teams.
+ID Requirement
+FR-18 System shall compute NDVI historical trend from Birdscale NDVI raster (current) and
+Planetary Computer Sentinel-2 time series (historical). Output: current value, 2-year
+mean, monthly trend array, status label (Healthy / Degrading / Recovering).
+FR-19 System shall fetch annual and monthly rainfall from Planetary Computer CHIRPS for the
+parcel centroid. Output: annual mm, monthly distribution, deviation from historical
+normal, surplus or deficit flag.
+FR-20 System shall fetch regional temperature from Planetary Computer ERA5 for the parcel
+bounding box. Output: monthly trend, heat stress event count. Output shall be labelled
+as regional-level, not parcel-level precision.
+FR-21 System shall fetch soil type, pH, organic carbon, and texture from ISRIC SoilGrids REST
+API using parcel centroid coordinates.
+FR-22 System shall derive a composite Land Health Score (0–100) from NDVI trend (40%),
+rainfall adequacy (30%), soil quality (20%), and temperature suitability (10%).
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 8
+ID Requirement
+FR-23 Land Health Score shall map to: Healthy (75–100), Moderate (50–74), At Risk (below
+50).
+FR-24 Dashboard shall display all four signal cards with current value, trend indicator, historical
+chart, and a confidence score per signal.
+4.4.2 Plant Health Zone Map (FR-25 to FR-28)
+ID Requirement
+FR-25 System shall classify the NDVI raster into four health zones: Bare/Stressed (NDVI <
+0.2), Sparse (0.2–0.4), Healthy (0.4–0.6), Dense (> 0.6).
+FR-26 Zone classification shall be rendered as a colour-coded overlay on the GIS map with a
+clear legend.
+FR-27 System shall compute and display percentage area in each zone.
+FR-28 System shall compare zones across two survey dates and display a change summary if
+area in lower health zones has increased.
+4.4.3 Tree and Canopy Count (FR-29 to FR-33)
+Applicable to tree crops only — coconut, mango, banana, teak, and similar plantation crops.
+Row crops (paddy, sugarcane) are out of scope for this module.
+ID Requirement
+FR-29 System shall detect individual tree canopies from the orthomosaic using OpenCV blob
+detection or watershed segmentation. No external API or pre-trained model is required
+for this module.
+FR-30 System shall output: total canopy count, density per acre, and a canopy location map
+overlaid on the orthomosaic.
+FR-31 System shall compare canopy count across two orthomosaic dates and flag missing or
+new canopies with visual markers.
+FR-32 System shall flag canopies with area significantly smaller than the parcel median as
+potentially stressed.
+FR-33 Output shall include a confidence score based on orthomosaic resolution and canopy
+density clarity.
+4.4.4 Land Valuation (FR-34 to FR-38)
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 9
+Derived from health and location signals. No government guideline value or portal price data is
+used.
+ID Requirement
+FR-34 System shall estimate land value (Rs. per acre) using: Land Health Score (30%), soil
+quality (20%), rainfall adequacy (15%), OSM proximity signals — highway, town, water
+body (25%), night light index from Planetary Computer VIIRS (10%).
+FR-35 Valuation output shall display a value range (Low / Mid / High band) with a confidence
+score (%).
+FR-36 Output shall be clearly labelled as an estimated intelligence range, not a legal or
+government guideline valuation.
+FR-37 Valuation shall list the top 3 factors driving the estimate upward or downward.
+FR-38 Valuation shall update automatically when the Land Health Score changes.
+4.5 Geofencing and Alerts (FR-39 to FR-43)
+ID Requirement
+FR-39 Every parcel shall have a geofence derived from the Land Consultant-confirmed
+boundary GeoJSON
+FR-40 App shall send a push notification (FCM) when GPS coordinates from a logged-in
+device breach the geofence boundary
+FR-41 Notifications shall be categorised: Boundary Breach, Plant Health Change, AI Insight
+FR-42 Landowner shall be able to set a buffer distance (0–50 m) for geofence sensitivity
+FR-43 Alert history shall be stored and viewable for the last 90 days
+4.6 Document Vault (FR-44 to FR-47)
+ID Requirement
+FR-44 Vault shall support upload of: PDF, PNG, JPG, TIFF (max 20 MB per file). Upload is
+Land Consultant only.
+FR-45 Document types: FMB Sketch, Patta, EC (Encumbrance Certificate), GIS Snapshot
+FR-46 Documents shall be stored with access control. Landowner can view and download
+documents for their own parcels only.
+FR-47 Sharing shall be via time-limited link (valid 48 hours). No permanent public links.
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 10
+5. Getting Started — Build the Foundation First
+Before writing any AI code, teams should complete the following foundation setup. Every AI
+module in this hackathon depends on the GIS viewer and the open API connections working
+correctly. Teams that skip this step and jump straight to AI modules typically spend their final
+hours debugging infrastructure instead of refining features.
+ADVICE
+The recommended approach is to treat the first 4 hours as a foundation sprint. Do not
+move to AI modules until the map is rendering, the boundary is overlaying correctly, and
+at least one open API call is returning real data.
+5.1 Foundation Checklist
+Work through these in order. Each step is a hard dependency for the next.
+Step Task Done When
+F-01 Sign up for Microsoft Planetary
+Computer at
+planetarycomputer.microsoft.com. Do
+this immediately at kickoff — activation
+takes 15–30 minutes.
+You can run a STAC query and get a Sentinel-
+2 scene back
+F-02 Download the Birdscale-provided files
+from the Google Drive link on your
+registration slip. Verify all files open
+correctly: orthomosaic (QGIS),
+boundary GeoJSON (geojson.io), NDVI
+raster (QGIS).
+All files open without errors and show the
+correct parcel area
+F-03 Scaffold the mobile app (Flutter or
+React Native). Set up project structure,
+navigation, and Firebase Authentication.
+Test OTP login for both roles.
+Land Consultant and Landowner can log in
+with distinct access
+F-04 Integrate MapLibre GL. Load the
+satellite base layer. Add the boundary
+GeoJSON as an overlay. Verify it
+renders in the correct geographic
+location.
+The boundary polygon appears correctly on the
+satellite map
+F-05 Convert Geotiff to Cloud optimised
+Geotiff for performance. Add the
+orthomosaic COG as a raster tile layer.
+Implement layer toggle. Verify it aligns
+with the boundary overlay.
+Orthomosaic and boundary are aligned and
+can be toggled on/off
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 11
+Step Task Done When
+F-06 Add the NDVI raster as a layer. Apply a
+simple colour ramp (red → green).
+Verify it renders on the correct parcel
+footprint.
+NDVI layer appears with colour coding on the
+correct parcel
+F-07 Make one real open API call —
+recommended: ISRIC SoilGrids for the
+parcel centroid. Display the raw
+response on screen.
+Real soil data (pH, texture) appears for the
+parcel location
+5.2 If the Foundation Is Not Working
+If after 4 hours any of steps F-01 through F-07 are incomplete, teams should flag this to the
+Birdscale coordinator immediately. Common issues and where to look:
+Issue Likely Cause Where to Look
+COG raster not
+rendering
+Tile URL format or projection
+mismatch
+MapLibre GL raster-dem source docs;
+verify EPSG:3857 projection
+Planetary Computer
+not responding
+Account not yet activated Check email for activation link; try
+Copernicus Data Space as backup
+GeoJSON boundary in
+wrong location
+Coordinate order issue
+(lat/lng vs lng/lat)
+GeoJSON spec: coordinates are
+[longitude, latitude]
+NDVI raster looks
+blank
+Value range not normalised NDVI values are -1 to +1; rescale to 0–
+255 before rendering
+Firebase OTP not
+delivering
+Test phone number or SHA
+key issue
+Add test credentials in Firebase
+Console; verify SHA-1 fingerprint
+6. Success Criteria
+A prototype is considered successful if it satisfies all Mandatory criteria and at least 2 of the 4
+Desirable criteria. Judges will assess each criterion independently during the demo.
+6.1 Mandatory Criteria — All Must Pass
+NOTE A prototype that does not satisfy any one of these criteria will not proceed to evaluation.
+These are the baseline expectations, not stretch goals.
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 12
+# Criterion How Judges Verify
+M-
+01
+At least one AI module uses
+real Birdscale data
+Judges will change the input parcel. A module that shows
+the same output regardless of parcel does not pass.
+M-
+02
+At least 2 AI modules are
+functioning with confidence
+scores
+Both modules return a computed output with a visible
+confidence percentage. Static displays do not count.
+M-
+03
+Both roles are distinct and
+access-controlled
+Judges will log in as a Landowner and attempt to access
+another user's parcel and the admin functions. These must
+be blocked.
+M-
+04
+GIS map renders correctly GeoJSON boundary aligns with the satellite basemap.
+NDVI layer renders on the correct parcel footprint and can
+be toggled.
+M-
+05
+Data Confidentiality
+Agreement submitted
+Signed form received by the Birdscale coordinator before
+data is distributed. No form — no data.
+M-
+06
+No credentials in source
+code
+Judges will inspect the GitHub repository. API keys or
+tokens in source code are an immediate fail.
+6.2 Desirable Criteria — At Least 2 of 4
+# Criterion How Judges Verify
+D-
+01
+Three AI modules functioning All three modules return computed outputs with confidence
+scores using real data
+D-
+02
+Tamil language support UI labels and AI output summaries available in Tamil (static
+translation accepted)
+D-
+03
+Land Valuation with factor
+breakdown
+Valuation shows Low / Mid / High band with confidence
+score and top 3 driving factors listed
+D-
+04
+Cache clears successfully A Clear All Cached Data option in Settings removes all
+locally stored tiles and documents
+6.3 Winning Demo Narrative
+The strongest prototype will be able to support the following narrative in a live 5-minute demo
+using real Birdscale data — not pre-recorded video or hardcoded values:
+WINNING
+NARRATIVE
+“The Land Consultant created this parcel and assigned it to the Landowner. The
+Land Health Score is 58 — Moderate. NDVI has dropped 12% over 2 years and
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 13
+rainfall is 9% below normal. The NDVI zone map shows 34% of the parcel is in the
+stressed zone. We detected 386 trees; 11 are flagged as potentially stressed.
+Estimated value: Rs. 2.4L to Rs. 3.1L per acre.”
+7. Evaluation Criteria
+Criterion Weight What Judges Look For
+AI Module Quality 35% Modules use real Birdscale data. Outputs are
+computed, not hardcoded. Confidence scores visible on
+every output.
+GIS and Map Experience 20% Smooth layer toggling, correct boundary and NDVI
+rendering, readable legend, parcel health badge visible.
+UI/UX Design 20% Mobile-first layout, intuitive role-based navigation,
+accessibility (14sp min font, 48dp tap targets), Tamil
+language support.
+Code Quality 15% Clean architecture, documented README, proper API
+error handling, no credentials in source code.
+Presentation and Demo 10% Clear 8–10 slide deck, live demo on device, articulate
+explanation of AI module design choices.
+8. Non-Functional Requirements
+Category Requirement
+Platform Android 10+ (API 29+). Flutter (Dart) or React Native (TypeScript)
+preferred. Native Kotlin accepted.
+Performance GIS map tiles shall load within 3 seconds on a 4G connection. AI module
+responses shall return within 5 seconds.
+Offline Last-viewed parcel GIS layers shall be available offline from the local tile
+cache.
+Security All API calls over HTTPS. JWT expiry: 24 hours. Android Keystore for
+token storage.
+Accessibility Font minimum 14sp. Tap targets minimum 48×48 dp.
+Localisation English and Tamil language support in v1.0.
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 14
+9. Recommended Technology Stack
+NOTE Teams may choose alternative stacks with written justification in their presentation. The
+recommended stack is optimised for zero-cost operation within the hackathon window.
+Layer Recommended Alternatives Accepted
+Mobile Framework Flutter (Dart) or React Native
+(TypeScript)
+Native Kotlin (Android)
+Map Rendering MapLibre GL (flutter_map / reactnative-
+maplibre)
+Mapbox GL (own API key required)
+Plant Count OpenCV (local library — no API
+needed)
+Custom blob detection
+Proximity Signals OSM Overpass API + OSM
+Nominatim (free, no signup)
+Google Places API (paid)
+Soil Data ISRIC SoilGrids REST API (free, no
+signup)
+No free equivalent — use this one
+NDVI / Rainfall /
+Temp
+Microsoft Planetary Computer (free,
+email signup)
+Copernicus Data Space (ESA)
+Backend Node.js (Express) or FastAPI Firebase Functions
+Database PostgreSQL + PostGIS (Supabase) Firebase Firestore
+Auth Firebase Authentication (OTP +
+Google)
+Supabase Auth
+Storage Supabase Storage or Firebase
+Storage
+AWS S3
+Push Notifications Firebase Cloud Messaging (FCM) OneSignal
+10. Data and API Access
+10.1 Birdscale-Provided Files
+Birdscale provides the following files at hackathon kickoff via a shared Google Drive link printed
+on each team's registration slip. The link is shared after the signed Data Confidentiality
+Agreement is received. No API keys, no waiting.
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 15
+Dataset Format Coverage Used For
+Orthomosaic
+.
+GeoTIFF . (Convert to
+Cloud optimized COG for
+performance)
+COG means Cloud
+Optimized GeoTIFF
+1 sample parcel,
+Tamil Nadu
+Plant canopy detection,
+visual inspection, change
+comparison
+Boundary
+GeoJSON
+GeoJSON 1 parcel Map overlay, geofencing,
+area reference
+DEM
+Elevation
+Raster
+GeoTIFF (Convert to Cloud
+optimized COG for
+performance)
+1 parcel Elevation layer, contour
+rendering
+10.2 Open APIs — Teams Access Directly
+IMPORTANT
+All APIs listed below are completely free to use. No credit card is required. Microsoft
+Planetary Computer requires a free email signup — do this first at hackathon kickoff,
+before writing any code. Activation typically takes 15–30 minutes.
+API What It Provides Cost Signup
+OSM Overpass API Highway, water body, town
+proximity by bounding box
+Free None — immediate
+OSM Nominatim Geocoding, reverse
+geocoding, location context
+Free None — immediate
+ISRIC SoilGrids REST API Soil type, pH, organic carbon,
+texture by coordinates
+Free None — immediate
+Microsoft Planetary
+Computer
+Sentinel-2 NDVI time series,
+CHIRPS rainfall, ERA5
+temperature, VIIRS night
+lights
+Free Email signup — 15–30
+min
+Copernicus Data Space
+(ESA)
+Sentinel-2 imagery (backup
+for Planetary Computer)
+Free Email signup — 1–2
+hours
+10.3 Boundary-Driven API Flow
+When a Land Consultant confirms a parcel boundary, the app derives the centroid and
+bounding box and fires all API calls in parallel:
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 16
+API Call Input Output
+OSM Overpass Bounding box Nearest highway distance, water body
+distance, road access type
+OSM Nominatim Centroid lat/lng Town name, taluk, district
+ISRIC SoilGrids Centroid lat/lng Soil type, pH, organic carbon, texture
+Planetary Computer —
+Sentinel-2
+Bounding box + date
+range
+NDVI monthly time series
+Planetary Computer —
+CHIRPS
+Centroid + date range Monthly rainfall, annual average
+Planetary Computer — ERA5 Bounding box + date
+range
+Monthly temperature, heat stress
+events
+Planetary Computer — VIIRS Centroid Night light index for valuation
+11. Glossary
+Term Definition
+CHIRPS Climate Hazards Group InfraRed Precipitation with Station data — global
+rainfall dataset via Planetary Computer
+COG Cloud-Optimized GeoTIFF — a raster format optimised for streaming over
+HTTP
+DEM Digital Elevation Model — a raster representing terrain elevation
+ERA5 ECMWF Reanalysis v5 — global climate dataset for temperature and weather
+history via Planetary Computer
+FCM Firebase Cloud Messaging — Google's push notification service for Android
+FMB Field Measurement Book — official land survey sketch issued by Tamil Nadu
+survey department
+GeoJSON Open standard format for encoding geographic data structures in JSON
+Geofence A virtual geographic boundary defined by GPS coordinates
+JWT JSON Web Token — a compact signed token used for API authentication
+NDVI Normalized Difference Vegetation Index — satellite-derived measure of
+vegetation health (range: −1 to +1)
+Orthomosaic A geometrically corrected aerial image mosaic created from drone
+photographs
+Planetary
+Computer
+Microsoft’s open geospatial data platform providing free access to Sentinel-2,
+CHIRPS, ERA5, and VIIRS
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 17
+Term Definition
+PostGIS PostgreSQL extension enabling spatial and geographic queries
+SoilGrids ISRIC’s global soil data REST API providing soil type, pH, and organic carbon
+by coordinates
+VIIRS Visible Infrared Imaging Radiometer Suite — satellite sensor measuring nighttime
+light intensity
+12. Data Guidelines
+Birdscale is sharing proprietary geospatial datasets with participating teams in good faith to
+enable a meaningful and practical hackathon experience. We ask all teams to handle this data
+responsibly and in keeping with the spirit of collaboration that this event is built on.
+12.1 About the Data
+All datasets provided — orthomosaic rasters, DEM , boundary GeoJSON — are collected and
+owned by Birdscale Technology and Services Pvt. Ltd. They are being made available
+exclusively for the purpose of building your hackathon prototype. Access to this data is a
+privilege extended to participating teams, not a transfer of rights.
+12.2 How We Ask You to Use It
+• Use the datasets only within your hackathon prototype and demo
+• Keep your GitHub repository private throughout the hackathon and after
+• Store API keys and credentials in environment variables, not in source code
+• Include a Clear All Data option in your app Settings so cached data can be removed
+• Delete all Birdscale-provided files from your devices and cloud storage within 7 days of
+the hackathon ending
+• Send a brief deletion confirmation to data@birdscale.in within 7 days, so we can close
+the record
+12.3 What We Ask You Not to Do
+• Please do not upload or publish any dataset or derived map to any public platform —
+including public GitHub repositories, Google Drive with a public link, or social media
+LANDROID — Hackathon SRS Birdscale × VIT Chennai | Confidential
+06 April 2026 | Birdscale Technology and Services Pvt. Ltd. Page 18
+• Please do not use the data for any work outside this hackathon — including personal
+projects, freelance work, or academic papers
+• Please do not share the Google Drive link or any dataset file with anyone outside your
+registered team
+• Please do not bundle any dataset file inside your compiled APK — fetch all data at
+runtime
+12.4 If Something Goes Wrong
+Please let us know as soon as you notice. Reach out to solutions@birdscale.com
+12.5 Governing Terms
+These guidelines are governed by the laws of India. By receiving Birdscale data, all team
+members agree to follow them. The Data Confidentiality Agreement on the last page of this
+document captures this commitment formally.
+13. Contact and Support
+Contact Role How to Reach
+Hackathon Coordinator
+(Birdscale)
+Technical questions, data access,
+API support
+Provided at kickoff session
+VIT Chennai Hackathon
+POC
+Registration, logistics, venue
+queries
+Provided by VIT Chennai
+organising committee
+Data queries (Birdscale) Data access confirmation,
+deletion confirmation
+suresh@birdscale.com
+Landroid Hackathon SRS v1.4 | Birdscale Technology and Services Pvt. Ltd. | © 2026 All Rights Reserved
+We, the undersigned members of the participating team, have read and understood the data
+guidelines in Section 12 of this document. We agree to handle Birdscale’s geospatial datasets
+responsibly and in keeping with the terms set out below.
+1
+DATA USE
+We will use the datasets provided by Birdscale exclusively for building and demonstrating
+our hackathon prototype. We will not use them for any other project, personal work, or
+academic submission.
+2
+CONFIDENTIALITY
+We will treat all Birdscale-provided data as confidential. We will not share, upload, or
+publish any dataset or derived output to any public platform or with any person outside our
+registered team.
+3
+REPOSITORY
+Our GitHub repository will remain private throughout the hackathon and after. We will not
+commit any Birdscale dataset file to any repository.
+4
+CREDENTIALS
+We will store all API keys and access credentials in environment variables only. No
+credential will appear in source code, configuration files, or commit history.
+5
+DELETION
+We will delete all Birdscale-provided data from our devices, repositories, and cloud storage
+within 2 days of the hackathon ending. We will send a confirmation email to
+solutions@birdscale.com within the same period.
+6
+BREACH NOTICE
+If data is accidentally exposed, we will inform the Birdscale coordinator or email
+solutions@birdscale.com as soon as we become aware. We will not attempt to conceal any
+accidental exposure.
+DATA CONFIDENTIALITY AGREEMENT
+Landroid Hackathon | Birdscale Technology and Services Pvt. Ltd. × VIT Chennai | April
+2026
+Team Name: ________________________________________________
+Team Code: ________________________________________________
+Full Name VIT Roll Number Phone
+Number
+Signature Date
+Received by
+Birdscale Technology and Services Pvt.
+Ltd.
+Name: ___________________________
+Designation:
+___________________________
+Signature:
+___________________________
+Date: ___________________________
+Witnessed by
+VIT Chennai — Hackathon Faculty
+Coordinator
+Name: ___________________________
+Designation:
+___________________________
+Signature:
+___________________________
+Date: ___________________________
+Birdscale Technology and Services Pvt. Ltd. | solutions@birdscale.com | CIN: U74999TN2021PTC143177

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "72d0b96d-bf94-4b77-aa0d-6c3fa3302fdb",
+    "name": "Alice Consultant",
+    "role": "consultant",
+    "email": "alice.consultant@example.com"
+  },
+  {
+    "id": "5a84f2d0-9f1e-4da4-a782-a00393af16b4",
+    "name": "Bob Landowner",
+    "role": "landowner",
+    "email": "bob.landowner@example.com"
+  }
+]
+
